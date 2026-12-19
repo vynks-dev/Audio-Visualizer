@@ -1,0 +1,37 @@
+cmake_minimum_required(VERSION 3.30)
+
+project(AudioVisualizer)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED True)
+
+# Add dependencies
+find_package(AudioFile CONFIG REQUIRED)
+find_package(FFTW3 CONFIG REQUIRED)
+find_package(portaudio CONFIG REQUIRED)
+
+find_package(GLEW CONFIG REQUIRED)
+find_package(glfw3 CONFIG REQUIRED)
+find_package(glm CONFIG REQUIRED)
+
+# Add executable
+add_executable(${PROJECT_NAME})
+
+# Declare sources
+file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+
+target_sources(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCES})
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+# Automatically links to these libs
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    AudioFile::AudioFile
+    FFTW3::fftw3
+    portaudio
+    GLEW::GLEW
+    glfw
+    glm::glm
+)
+
+add_compile_definitions("DEBUG=$<CONFIG:Debug>")

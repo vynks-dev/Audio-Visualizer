@@ -1,0 +1,10 @@
+{
+  "dependencies": [
+    "audiofile",
+    "fftw3",
+    "glew",
+    "glfw3",
+    "portaudio",
+    "glm"
+  ]
+}
