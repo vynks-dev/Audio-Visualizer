@@ -26,6 +26,7 @@ struct AudioCallbackData {
     double* out;
     int dftBufferSize;
 
+    int channelCount;
     const OutputFreqParams* outputFreqParams;
     const std::vector<double> dftIndexes;
     double* frequencyData;
@@ -42,7 +43,7 @@ struct AudioOutputCallbackData : AudioCallbackData {
 class AudioManager {
     public:
         static void startAudioPlayback(const std::string &filePath, OutputFreqParams a_outputFreqParams);
-        static void startAudioCapture(OutputFreqParams a_outputFreqParams);
+        static void startAudioCapture(OutputFreqParams a_outputFreqParams, int targetInputChannelCount = 2);
         static void endAudio();
         static void calculateCurrentFrequencyData();
         static const std::vector<double>& getCurrentFrequencyData();

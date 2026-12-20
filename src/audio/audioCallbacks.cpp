@@ -1,5 +1,6 @@
 #include <fftw3.h>
 #include <cstring>
+#include <algorithm>
 
 #include "audio/AudioCallbacks.h"
 #include "audio/AudioManager.h"
@@ -65,24 +66,31 @@ int audioOutputCallback(
     float* audioOut = (float*)outputBuffer;
     AudioOutputCallbackData* callbackData = (AudioOutputCallbackData*)userData;
     const auto &file = *callbackData->audioFile;
+    double* in = callbackData->in;
+    int outputChannelCount = callbackData->channelCount;
 
     int offsetSize = callbackData->dftBufferSize - framesPerBuffer;
-    memmove(callbackData->in, callbackData->in + framesPerBuffer, sizeof(double) * offsetSize);
+    memmove(in, in + framesPerBuffer, sizeof(double) * offsetSize);
 
     // Populate fftw in and audio output buffers
+    // If outputChannelCount < audioFileChannelNum then use the average of the audio file channels in each channel of the auido output buffer
     for (int i = 0; i < framesPerBuffer; i++) {
         int fileIdx = i + callbackData->cursor;
         double channelSum = 0.0;
-        for (int channelNum = 0; channelNum < file.getNumChannels(); channelNum++) {
-            int buffIdx = i * file.getNumChannels() + channelNum;
-            if (fileIdx < file.getNumSamplesPerChannel()) {
-                audioOut[buffIdx] = file.samples[0][fileIdx];
-                channelSum += audioOut[buffIdx];
-            } else {
-                audioOut[buffIdx] = 0;
-            }
+        double channelAvg;
+
+        for (int inpChannelNum = 0; inpChannelNum < file.getNumChannels(); inpChannelNum++) {
+            double sampleVal = 0.0;
+            if (fileIdx < file.getNumSamplesPerChannel()) sampleVal = file.samples[inpChannelNum][fileIdx];
+            if (outputChannelCount >= file.getNumChannels()) audioOut[i * outputChannelCount + inpChannelNum] = sampleVal;
+            channelSum += sampleVal;
         }
-        callbackData->in[i + offsetSize] = channelSum / file.getNumChannels();
+
+        channelAvg = channelSum / file.getNumChannels();
+        in[i + offsetSize] = channelAvg;
+
+        if (outputChannelCount < file.getNumChannels())
+            std::fill(audioOut + i * outputChannelCount, audioOut + (i+1) * outputChannelCount, (float)channelAvg);
     }
 
     callbackData->cursor += framesPerBuffer;
@@ -104,18 +112,19 @@ int audioInputCallback(
     (void)outputBuffer;
     float* audioIn = (float*)inputBuffer;
     AudioCallbackData* callbackData = (AudioCallbackData*)userData;
-    const int NUM_CHANNELS = 2;
+    int channelCount = callbackData->channelCount;
+    double* in = callbackData->in;
 
     // Populate in buffer for fftw
     int offsetSize = callbackData->dftBufferSize - framesPerBuffer;
-    memmove(callbackData->in, callbackData->in + framesPerBuffer, sizeof(double) * offsetSize);
+    memmove(in, in + framesPerBuffer, sizeof(double) * offsetSize);
 
     for (int i = 0; i < framesPerBuffer; i++) {
         double channelSum = 0.0;
-         for (int channelNum = 0; channelNum < NUM_CHANNELS; channelNum++) {
-            channelSum += audioIn[i * NUM_CHANNELS + channelNum];
+         for (int channelNum = 0; channelNum < channelCount; channelNum++) {
+            channelSum += audioIn[i * channelCount + channelNum];
         }
-        callbackData->in[i + offsetSize] = channelSum / NUM_CHANNELS;
+        in[i + offsetSize] = channelSum / channelCount;
     }
 
     updateFrequencyData(callbackData);

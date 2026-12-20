@@ -33,12 +33,14 @@ void AudioManager::startAudioPlayback(const std::string &filePath, OutputFreqPar
     audioFile.load(filePath);
     int outputDevice = Pa_GetDefaultOutputDevice();
     const PaDeviceInfo *deviceInfo = Pa_GetDeviceInfo(outputDevice);
+    int channelCount = std::min(audioFile.getNumChannels(), deviceInfo->maxOutputChannels);
 
     audioCallbackData = new AudioOutputCallbackData{
         nullptr,
         (double*)calloc(outputFreqParams.bufferSize, sizeof(double)),
         (double*)malloc(sizeof(double) * outputFreqParams.bufferSize),
         outputFreqParams.bufferSize,
+        channelCount,
         &outputFreqParams,
         calcualteDFTIndexes(outputFreqParams.startFreq, outputFreqParams.endFreq, outputFreqParams.count, outputFreqParams.bufferSize, audioFile.getSampleRate()),
         new double[outputFreqParams.count],
@@ -49,7 +51,7 @@ void AudioManager::startAudioPlayback(const std::string &filePath, OutputFreqPar
     createFFTwPlan();
 
     memset(&streamParameters, 0, sizeof(streamParameters));
-    streamParameters.channelCount = audioFile.getNumChannels();
+    streamParameters.channelCount = channelCount;
     streamParameters.device = outputDevice;
     streamParameters.hostApiSpecificStreamInfo = nullptr;
     streamParameters.sampleFormat = paFloat32;
@@ -58,17 +60,19 @@ void AudioManager::startAudioPlayback(const std::string &filePath, OutputFreqPar
     startStream(nullptr, &streamParameters, audioOutputCallback);
 }
 
-void AudioManager::startAudioCapture(OutputFreqParams a_outputFreqParams) {
+void AudioManager::startAudioCapture(OutputFreqParams a_outputFreqParams, int targetInputChannelCount) {
     init(a_outputFreqParams);
 
     int inputDevice = Pa_GetDefaultInputDevice();
     const PaDeviceInfo *deviceInfo = Pa_GetDeviceInfo(inputDevice);
+    int inputChannelCount = std::min(targetInputChannelCount, deviceInfo->maxInputChannels);
 
     audioCallbackData = new AudioCallbackData{
         nullptr,
         (double*)calloc(outputFreqParams.bufferSize, sizeof(double)),
         (double*)malloc(sizeof(double) * outputFreqParams.bufferSize),
         outputFreqParams.bufferSize,
+        inputChannelCount,
         &outputFreqParams,
         calcualteDFTIndexes(outputFreqParams.startFreq, outputFreqParams.endFreq, outputFreqParams.count, outputFreqParams.bufferSize, deviceInfo->defaultSampleRate),
         new double[outputFreqParams.count],
@@ -79,7 +83,7 @@ void AudioManager::startAudioCapture(OutputFreqParams a_outputFreqParams) {
     createFFTwPlan();
 
     memset(&streamParameters, 0, sizeof(streamParameters));
-    streamParameters.channelCount = std::min(2, deviceInfo->maxInputChannels);
+    streamParameters.channelCount = inputChannelCount;
     streamParameters.device = inputDevice;
     streamParameters.hostApiSpecificStreamInfo = nullptr;
     streamParameters.sampleFormat = paFloat32;
