@@ -64,6 +64,7 @@ BasicExample::BasicExample()
 
     OutputFreqParams params;
     params.bufferSize = 2048;
+    params.callbackBufferSize = 512;
     params.startFreq = 10;
     params.endFreq = 20000;
     params.maxAmplitude = 2;

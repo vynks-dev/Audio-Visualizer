@@ -1,4 +1,3 @@
-
 #include <algorithm>
 #include <cassert>
 
@@ -16,14 +15,12 @@ AudioCallbackData *AudioManager::audioCallbackData;
 PaStreamParameters AudioManager::streamParameters;
 PaStream* AudioManager::stream;
 
-#define SAMPLE_RATE 44100
-#define FRAMES_PER_BUFFER 1024
-#define NUM_CHANNELS 2
-
-#define SPECTRO_FREQ_START 20
-#define SPECTRO_FREQ_END 20000
-
 void AudioManager::init(OutputFreqParams a_outputFreqParams) {
+    if (a_outputFreqParams.bufferSize < a_outputFreqParams.callbackBufferSize) {
+        std::cout << "callbackBufferSize cannot be greater than bufferSize" << std::endl;
+        assert(false);
+    }
+
     initPortAudio();
     outputFreqParams = a_outputFreqParams;
     lerpedFrequencyData.assign(outputFreqParams.count, 0.0);
@@ -35,11 +32,13 @@ void AudioManager::startAudioPlayback(const std::string &filePath, OutputFreqPar
 
     audioFile.load(filePath);
     int outputDevice = Pa_GetDefaultOutputDevice();
+    const PaDeviceInfo *deviceInfo = Pa_GetDeviceInfo(outputDevice);
 
     audioCallbackData = new AudioOutputCallbackData{
         nullptr,
+        (double*)calloc(outputFreqParams.bufferSize, sizeof(double)),
         (double*)malloc(sizeof(double) * outputFreqParams.bufferSize),
-        (double*)malloc(sizeof(double) * outputFreqParams.bufferSize),
+        outputFreqParams.bufferSize,
         &outputFreqParams,
         calcualteDFTIndexes(outputFreqParams.startFreq, outputFreqParams.endFreq, outputFreqParams.count, outputFreqParams.bufferSize, audioFile.getSampleRate()),
         new double[outputFreqParams.count],
@@ -54,7 +53,7 @@ void AudioManager::startAudioPlayback(const std::string &filePath, OutputFreqPar
     streamParameters.device = outputDevice;
     streamParameters.hostApiSpecificStreamInfo = nullptr;
     streamParameters.sampleFormat = paFloat32;
-    streamParameters.suggestedLatency = Pa_GetDeviceInfo(outputDevice)->defaultLowOutputLatency;
+    streamParameters.suggestedLatency = deviceInfo->defaultLowOutputLatency;
 
     startStream(nullptr, &streamParameters, audioOutputCallback);
 }
@@ -67,8 +66,9 @@ void AudioManager::startAudioCapture(OutputFreqParams a_outputFreqParams) {
 
     audioCallbackData = new AudioCallbackData{
         nullptr,
+        (double*)calloc(outputFreqParams.bufferSize, sizeof(double)),
         (double*)malloc(sizeof(double) * outputFreqParams.bufferSize),
-        (double*)malloc(sizeof(double) * outputFreqParams.bufferSize),
+        outputFreqParams.bufferSize,
         &outputFreqParams,
         calcualteDFTIndexes(outputFreqParams.startFreq, outputFreqParams.endFreq, outputFreqParams.count, outputFreqParams.bufferSize, deviceInfo->defaultSampleRate),
         new double[outputFreqParams.count],
@@ -109,7 +109,6 @@ void AudioManager::endAudio() {
 
 
 void AudioManager::createFFTwPlan() {
-    audioCallbackData->plan = fftw_plan_r2r_1d(outputFreqParams.bufferSize, audioCallbackData->in, audioCallbackData->out, FFTW_R2HC, FFTW_ESTIMATE);
     memset(audioCallbackData->frequencyData, 0, sizeof(double) * outputFreqParams.count);
     memset(audioCallbackData->prevFrequencyData, 0, sizeof(double) * outputFreqParams.count);
 
@@ -129,7 +128,7 @@ void AudioManager::startStream(const PaStreamParameters *inputParams, const PaSt
         inputParams,
         outputParams,
         audioFile.getSampleRate(),
-        outputFreqParams.bufferSize,
+        outputFreqParams.callbackBufferSize,
         paNoFlag,
         streamCallback,
         audioCallbackData

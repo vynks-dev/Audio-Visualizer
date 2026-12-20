@@ -9,6 +9,7 @@
 
 struct OutputFreqParams {
     int bufferSize;
+    int callbackBufferSize;
     int startFreq;
     int endFreq;
     int maxAmplitude;
@@ -23,6 +24,7 @@ struct AudioCallbackData {
     fftw_plan plan;
     double* in;
     double* out;
+    int dftBufferSize;
 
     const OutputFreqParams* outputFreqParams;
     const std::vector<double> dftIndexes;

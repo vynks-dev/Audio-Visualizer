@@ -1,4 +1,5 @@
 #include <fftw3.h>
+#include <cstring>
 
 #include "audio/AudioCallbacks.h"
 #include "audio/AudioManager.h"
@@ -65,6 +66,9 @@ int audioOutputCallback(
     AudioOutputCallbackData* callbackData = (AudioOutputCallbackData*)userData;
     const auto &file = *callbackData->audioFile;
 
+    int offsetSize = callbackData->dftBufferSize - framesPerBuffer;
+    memmove(callbackData->in, callbackData->in + framesPerBuffer, sizeof(double) * offsetSize);
+
     // Populate fftw in and audio output buffers
     for (int i = 0; i < framesPerBuffer; i++) {
         int fileIdx = i + callbackData->cursor;
@@ -78,7 +82,7 @@ int audioOutputCallback(
                 audioOut[buffIdx] = 0;
             }
         }
-        callbackData->in[i] = channelSum / file.getNumChannels();
+        callbackData->in[i + offsetSize] = channelSum / file.getNumChannels();
     }
 
     callbackData->cursor += framesPerBuffer;
@@ -100,15 +104,18 @@ int audioInputCallback(
     (void)outputBuffer;
     float* audioIn = (float*)inputBuffer;
     AudioCallbackData* callbackData = (AudioCallbackData*)userData;
+    const int NUM_CHANNELS = 2;
 
     // Populate in buffer for fftw
-    const int NUM_CHANNELS = 2;
+    int offsetSize = callbackData->dftBufferSize - framesPerBuffer;
+    memmove(callbackData->in, callbackData->in + framesPerBuffer, sizeof(double) * offsetSize);
+
     for (int i = 0; i < framesPerBuffer; i++) {
         double channelSum = 0.0;
          for (int channelNum = 0; channelNum < NUM_CHANNELS; channelNum++) {
             channelSum += audioIn[i * NUM_CHANNELS + channelNum];
         }
-        callbackData->in[i] = channelSum / NUM_CHANNELS;
+        callbackData->in[i + offsetSize] = channelSum / NUM_CHANNELS;
     }
 
     updateFrequencyData(callbackData);
