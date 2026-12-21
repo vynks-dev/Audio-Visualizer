@@ -7,6 +7,8 @@
 #include <vector>
 #include <chrono>
 
+#include "audio/AmplitudeEasing.h"
+
 struct OutputFreqParams {
     int bufferSize;
     int callbackBufferSize;
@@ -14,8 +16,8 @@ struct OutputFreqParams {
     int endFreq;
     int maxAmplitude;
     int count;
-    float growthRate;
-    float decayRate;
+    EasingFunc growthFunc;
+    EasingFunc decayFunc;
     float smoothingFactor;
     int smoothingKernalSize;
 };
@@ -27,6 +29,7 @@ struct AudioCallbackData {
     int dftBufferSize;
 
     int channelCount;
+    double sampleRate;
     const OutputFreqParams* outputFreqParams;
     const std::vector<double> dftIndexes;
     double* frequencyData;

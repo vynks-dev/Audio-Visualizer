@@ -69,10 +69,10 @@ BasicExample::BasicExample()
     params.endFreq = 20000;
     params.maxAmplitude = 2;
     params.count = freqBarsCount;
-    params.growthRate = 0.95f;
-    params.decayRate = 0.3f;
-    params.smoothingFactor = 1.5f;
-    params.smoothingKernalSize = 1;
+    params.growthFunc = AmplitudeEasing::instant();
+    params.decayFunc = AmplitudeEasing::exponentialDecayToZero(10.0f);    
+    params.smoothingFactor = 1.0f;
+    params.smoothingKernalSize = 7;
 
     // AudioManager::startAudioPlayback("data/test_recordings/v1.wav", params);
     AudioManager::startAudioCapture(params);

@@ -44,11 +44,9 @@ static void updateFrequencyData(AudioCallbackData* callbackData) {
             targetHeight /= (dftIdxEnd - dftIdxStart) * maxAmp;
         }
 
-        if (frequencyData[i] < targetHeight) {
-            frequencyData[i] += (targetHeight - frequencyData[i]) * outputFreqParams.growthRate;
-        } else {
-            frequencyData[i] = std::max(targetHeight, frequencyData[i] * std::exp(-outputFreqParams.decayRate));
-        }
+        double dt = outputFreqParams.callbackBufferSize / callbackData->sampleRate;
+        if (frequencyData[i] < targetHeight) frequencyData[i] = outputFreqParams.growthFunc(frequencyData[i], targetHeight, dt);
+        else                                 frequencyData[i] = outputFreqParams.decayFunc(frequencyData[i], targetHeight, dt);
         frequencyData[i] = std::clamp(frequencyData[i], 0.0, 1.0);
     }
     callbackData->lastUpdateTime = std::chrono::high_resolution_clock::now();

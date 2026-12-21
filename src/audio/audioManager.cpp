@@ -41,6 +41,7 @@ void AudioManager::startAudioPlayback(const std::string &filePath, OutputFreqPar
         (double*)malloc(sizeof(double) * outputFreqParams.bufferSize),
         outputFreqParams.bufferSize,
         channelCount,
+        (double)audioFile.getSampleRate(),
         &outputFreqParams,
         calcualteDFTIndexes(outputFreqParams.startFreq, outputFreqParams.endFreq, outputFreqParams.count, outputFreqParams.bufferSize, audioFile.getSampleRate()),
         new double[outputFreqParams.count],
@@ -73,11 +74,13 @@ void AudioManager::startAudioCapture(OutputFreqParams a_outputFreqParams, int ta
         (double*)malloc(sizeof(double) * outputFreqParams.bufferSize),
         outputFreqParams.bufferSize,
         inputChannelCount,
+        deviceInfo->defaultSampleRate,
         &outputFreqParams,
         calcualteDFTIndexes(outputFreqParams.startFreq, outputFreqParams.endFreq, outputFreqParams.count, outputFreqParams.bufferSize, deviceInfo->defaultSampleRate),
         new double[outputFreqParams.count],
         new double[outputFreqParams.count],
-        std::chrono::high_resolution_clock::now()
+        std::chrono::high_resolution_clock::now(),
+
     };
 
     createFFTwPlan();
@@ -131,7 +134,7 @@ void AudioManager::startStream(const PaStreamParameters *inputParams, const PaSt
         &stream,
         inputParams,
         outputParams,
-        audioFile.getSampleRate(),
+        audioCallbackData->sampleRate,
         outputFreqParams.callbackBufferSize,
         paNoFlag,
         streamCallback,
