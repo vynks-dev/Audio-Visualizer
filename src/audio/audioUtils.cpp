@@ -58,7 +58,7 @@ std::vector<double> calcualteDFTIndexes(int startFreq, int endFreq, int count, i
     return dftIndexes;
 }
 
-// Gaussian filter kernal
+// Gaussian filter kernal. Kernal size must be odd.
 std::vector<double> createKernal(int kernalSize, float fwhm) {
     assert(kernalSize % 2 == 1);
     std::vector<double> kernal(kernalSize);

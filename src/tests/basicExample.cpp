@@ -8,34 +8,42 @@
 #include "rendering/Renderer.h"
 #include "audio/AudioManager.h"
 
-const int freqBarsCount = 25;
-const float maxBarHeight = 0.7f; // % of the height of the screen
-const float bodyWidth = 0.8f; // % of the width of the screen
-const float barWidth = 0.9f;
+const int freqBarsCount = 20;
+const float maxBarHeightFrac = 1.0f; // % of the height of the screen
+const float bodyWidthFrac = 0.8f; // % of the width of the screen
+const float barWidthFrac = 0.8f;
+
+const int screenWidth = 640*2;
+const int screenHeight = 360;
+
+const glm::vec3 gradientColors[4] { // BL, BR, TL, TR
+    {0.082f, 0.239f, 0.6f},
+    {0.157f, 0.792f, 0.969f},
+    {0.0f, 0.451f, 1.0f},
+    {0.212f, 0.522f, 0.612f}
+};
 
 BasicExample::BasicExample()
-    :Test(640, 360, "Basic Example") {
+    :Test(screenWidth, screenHeight, "Basic Example") {
     
-    const float hToW = 9.0f/16.0f;
+    const float hToW = (float)screenHeight/screenWidth;
     proj = glm::ortho(
         -0.5f, 0.5f,
         -hToW / 2.0f, hToW / 2.0f,
         -1.0f, 1.0f
     );
 
-    float h = maxBarHeight * hToW / 2.0f;
-
-    float barStride = bodyWidth / freqBarsCount;
-    float w = barStride * barWidth;
-    float l = -0.5f + (1.0f-bodyWidth) / 2.0f + (1.0f-barWidth) / 2.0f * barStride;
+    float barStride = bodyWidthFrac / freqBarsCount;
+    float w = barStride * barWidthFrac;
+    float l = -0.5f + (1.0f-bodyWidthFrac) / 2.0f + (1.0f-barWidthFrac) / 2.0f * barStride;
     float r = l + w;
 
 
-    float positions[8] = {
-        l, -h,
-        r, -h,
-        r, h,
-        l, h
+    float positions[16] = {
+        l, -0.5f, -1.0f, -1.0f,
+        r, -0.5f, 1.0f, -1.0f,
+        r, 0.5f,  1.0f, 1.0f,
+        l, 0.5f,  -1.0f, 1.0f,
     };
 
     unsigned char indices[6] {
@@ -52,6 +60,7 @@ BasicExample::BasicExample()
 
     VertexBufferLayout positionLayout = createVertexBufferLayout();
     addVertexAttrib<glm::vec2>(positionLayout);
+    addVertexAttrib<glm::vec2>(positionLayout);
     addBufferToVertexArray(vao, positionVbo, positionLayout);
     
     VertexBufferLayout barHeightLayout = createVertexBufferLayout();
@@ -60,7 +69,11 @@ BasicExample::BasicExample()
     
     createShaderProgramFromFiles(shader, "data/shaders/basic_example/base.vert", "data/shaders/basic_example/base.frag");
     setShaderUniform<glm::mat4>(shader, "u_Mat", proj);
+    setShaderUniformArray<glm::vec3>(shader, "u_GradientColors", 4, gradientColors);
+    setShaderUniform<glm::vec2>(shader, "u_BoundingBoxFrac", {bodyWidthFrac, maxBarHeightFrac});
     setShaderUniform<float>(shader, "u_BarStride", barStride);
+    setShaderUniform<float>(shader, "u_BarWidth", w);
+    setShaderUniform<float>(shader, "u_AspectRatio", (float)screenWidth/screenHeight);
 
     OutputFreqParams params;
     params.bufferSize = 2048;

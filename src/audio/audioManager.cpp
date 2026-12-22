@@ -149,7 +149,7 @@ void AudioManager::startStream(const PaStreamParameters *inputParams, const PaSt
 void AudioManager::calculateCurrentFrequencyData() {
     // Interpolate frequency data
     auto curTime = std::chrono::high_resolution_clock::now();
-    double timePerBuffer = (double)outputFreqParams.bufferSize / audioFile.getSampleRate();
+    double timePerBuffer = (double)outputFreqParams.bufferSize / audioCallbackData->sampleRate;
     double alpha = std::chrono::duration<double>(curTime - audioCallbackData->lastUpdateTime).count() / timePerBuffer;
     alpha = std::clamp(alpha, 0.0, 1.0);
 

@@ -63,7 +63,10 @@ int getUniformLocation(ShaderProgram &shader, const std::string &name) {
     int location;
     if (shader.locations.find(name) == shader.locations.end()) {
         GLCall(location = glGetUniformLocation(shader.renderID, name.c_str()));
-        ASSERT(location != -1);
+        if (location == -1) {
+            std::cout << "Shader uniform location not found" << std::endl;
+            ASSERT(false);
+        }
         shader.locations[name] = location;
     } else {
         location = shader.locations[name];
@@ -79,6 +82,12 @@ void setShaderUniform<>(ShaderProgram &shader, const std::string &name, const gl
 };
 
 template<>
+void setShaderUniform<>(ShaderProgram &shader, const std::string &name, const glm::vec2 &data) {
+    useShaderProgram(shader);
+    GLCall(glUniform2f(getUniformLocation(shader, name), data.x, data.y));
+};
+
+template<>
 void setShaderUniform<>(ShaderProgram &shader, const std::string &name, const float &data) {
     useShaderProgram(shader);
     GLCall(glUniform1f(getUniformLocation(shader, name), data));
@@ -90,3 +99,8 @@ void setShaderUniform<>(ShaderProgram &shader, const std::string &name, const gl
     GLCall(glUniformMatrix4fv(getUniformLocation(shader, name), 1, GL_FALSE, &data[0][0]));
 };
 
+template<>
+void setShaderUniformArray<glm::vec3>(ShaderProgram &shader, const std::string &name, int count, const void *data) {
+    useShaderProgram(shader);
+    GLCall(glUniform3fv(getUniformLocation(shader, name), count, (float*)data));
+}

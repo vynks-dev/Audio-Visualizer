@@ -41,10 +41,12 @@ void addBufferToVertexArray(VertexArray &vao, const VertexBuffer &vb, const Vert
         GLCall(glEnableVertexAttribArray(currentIdx));
         GLCall(glVertexAttribPointer(currentIdx, e.count, e.type, e.normalized, layout.stride, (const void*)(uintptr_t)currentOffset));
         currentOffset += getSizeOfGLType(e.type) * e.count;
-        currentIdx++;
-
-        if (isInstantiated)
+        
+        if (isInstantiated) {
             GLCall(glVertexAttribDivisor(currentIdx, 1));
+        }
+
+        currentIdx++;
     }
 
     vao.attributeCount += layout.elements.size();
