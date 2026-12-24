@@ -3,14 +3,8 @@
 
 
 int main(void) {
-    BasicExample example;
+    PillarExample example;
     example.run();
     
     return 0;
 }
-
-/*
-
-Pass test name as command line argument
-
-*/

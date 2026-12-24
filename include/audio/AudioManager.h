@@ -49,14 +49,14 @@ class AudioManager {
         static void startAudioCapture(OutputFreqParams a_outputFreqParams, int targetInputChannelCount = 2);
         static void endAudio();
         static void calculateCurrentFrequencyData();
-        static const std::vector<double>& getCurrentFrequencyData();
+        static void getCurrentFrequencyData(std::vector<double> &frequencyData);
+        static void getCurrentFrequencyData(std::vector<float> &frequencyData);
 
     private:
         static AudioFile<double> audioFile;
 
         static OutputFreqParams outputFreqParams;
         static std::vector<double> lerpedFrequencyData;
-        static std::vector<double> smoothedFrequencyData;
 
         static AudioCallbackData *audioCallbackData;
         static PaStreamParameters streamParameters;

@@ -9,7 +9,6 @@ AudioFile<double> AudioManager::audioFile;
 
 OutputFreqParams AudioManager::outputFreqParams;
 std::vector<double> AudioManager::lerpedFrequencyData;
-std::vector<double> AudioManager::smoothedFrequencyData;
 
 AudioCallbackData *AudioManager::audioCallbackData;
 PaStreamParameters AudioManager::streamParameters;
@@ -24,7 +23,6 @@ void AudioManager::init(OutputFreqParams a_outputFreqParams) {
     initPortAudio();
     outputFreqParams = a_outputFreqParams;
     lerpedFrequencyData.assign(outputFreqParams.count, 0.0);
-    smoothedFrequencyData.resize(outputFreqParams.count);
 }
 
 void AudioManager::startAudioPlayback(const std::string &filePath, OutputFreqParams a_outputFreqParams) {
@@ -80,7 +78,6 @@ void AudioManager::startAudioCapture(OutputFreqParams a_outputFreqParams, int ta
         new double[outputFreqParams.count],
         new double[outputFreqParams.count],
         std::chrono::high_resolution_clock::now(),
-
     };
 
     createFFTwPlan();
@@ -158,7 +155,17 @@ void AudioManager::calculateCurrentFrequencyData() {
     }
 }
 
-const std::vector<double>& AudioManager::getCurrentFrequencyData() {
+void AudioManager::getCurrentFrequencyData(std::vector<double> &frequencyData) {
+    frequencyData.resize(outputFreqParams.count);
+    smoothFrequencyData(lerpedFrequencyData, frequencyData, outputFreqParams.smoothingKernalSize, outputFreqParams.smoothingFactor);
+}
+
+void AudioManager::getCurrentFrequencyData(std::vector<float> &frequencyData) {
+    frequencyData.resize(outputFreqParams.count);
+    std::vector<double> smoothedFrequencyData(outputFreqParams.count);
     smoothFrequencyData(lerpedFrequencyData, smoothedFrequencyData, outputFreqParams.smoothingKernalSize, outputFreqParams.smoothingFactor);
-    return smoothedFrequencyData;
+
+    for (int i = 0; i < smoothedFrequencyData.size(); i++) {
+        frequencyData[i] = static_cast<float>(smoothedFrequencyData[i]);
+    }
 }

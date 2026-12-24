@@ -49,10 +49,6 @@ void Test::run() {
             glfwPollEvents();
             continue;
         }
-        // if (shouldRender()) {
-        //     glfwPollEvents();
-        //     continue;
-        // }
 
         lastUpdateTime = currentTime;
 

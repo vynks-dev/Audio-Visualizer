@@ -5,8 +5,8 @@ layout(location = 1) in vec2 BarCoord;
 layout(location = 2) in float barHeight;
 
 out vec2 v_BarCoord;
-out float v_barHToWRatio;
-out vec3 v_color;
+out float v_BarHToWRatio;
+out vec3 v_Color;
 
 uniform mat4 u_Mat;
 uniform vec3[4] u_GradientColors; // BL, BR, TL, TR
@@ -25,12 +25,12 @@ void main() {
     );
 
     v_BarCoord = BarCoord;
-    v_barHToWRatio = yPosMul / u_BarWidth;
+    v_BarHToWRatio = yPosMul / u_BarWidth;
 
     float colorMixFactorX = (gl_Position.x / u_BoundingBoxFrac.x + 1.0) / 2.0;
     float colorMixFactorY = (gl_Position.y / u_BoundingBoxFrac.y + 1.0) / 2.0;
 
-    v_color = mix(
+    v_Color = mix(
         mix(u_GradientColors[0], u_GradientColors[1], colorMixFactorX),
         mix(u_GradientColors[2], u_GradientColors[3], colorMixFactorX),
         colorMixFactorY

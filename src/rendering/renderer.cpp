@@ -3,8 +3,21 @@
 #include "rendering/Renderer.h"
 #include "rendering/Utils.h"
 
+void initRendering3D() {
+    GLCall(glEnable(GL_DEPTH_TEST));
+    GLCall(glEnable(GL_CULL_FACE));
+}
+
+void setScreenColor(glm::vec3 color) {
+    GLCall(glClearColor(color.r, color.g, color.b, 1.0f));
+}
+
 void clearScreen() {
-    glClear(GL_COLOR_BUFFER_BIT);
+    GLCall(glClear(GL_COLOR_BUFFER_BIT));
+}
+
+void clearScreenDepthBuffer() {
+    GLCall(glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT));
 }
 
 void renderElements(const VertexArray &vao, const IndexBuffer &ib, const ShaderProgram &shader) {

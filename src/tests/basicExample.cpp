@@ -1,19 +1,17 @@
-#include <iostream>
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <glm/gtc/matrix_transform.hpp>
-#include <algorithm>
 
 #include "tests/Test.h"
 #include "rendering/Renderer.h"
 #include "audio/AudioManager.h"
 
 const int freqBarsCount = 20;
-const float maxBarHeightFrac = 1.0f; // % of the height of the screen
+const float maxBarHeightFrac = 0.9f; // % of the height of the screen
 const float bodyWidthFrac = 0.8f; // % of the width of the screen
 const float barWidthFrac = 0.8f;
 
-const int screenWidth = 640*2;
+const int screenWidth = 1280;
 const int screenHeight = 360;
 
 const glm::vec3 gradientColors[4] { // BL, BR, TL, TR
@@ -48,7 +46,7 @@ BasicExample::BasicExample()
 
     unsigned char indices[6] {
         0, 1, 2,
-        0, 2, 3
+        2, 3, 0
     };
 
     createVertexArray(vao);
@@ -67,7 +65,7 @@ BasicExample::BasicExample()
     addVertexAttrib<float>(barHeightLayout, 1, false);
     addBufferToVertexArray(vao, barHeightVbo, barHeightLayout, true);
     
-    createShaderProgramFromFiles(shader, "data/shaders/basic_example/base.vert", "data/shaders/basic_example/base.frag");
+    createShaderProgramFromFiles(shader, "data/shaders/basic_example/bars.vert", "data/shaders/basic_example/base.frag");
     setShaderUniform<glm::mat4>(shader, "u_Mat", proj);
     setShaderUniformArray<glm::vec3>(shader, "u_GradientColors", 4, gradientColors);
     setShaderUniform<glm::vec2>(shader, "u_BoundingBoxFrac", {bodyWidthFrac, maxBarHeightFrac});
@@ -87,13 +85,11 @@ BasicExample::BasicExample()
     params.smoothingFactor = 1.0f;
     params.smoothingKernalSize = 7;
 
-    // AudioManager::startAudioPlayback("data/test_recordings/v1.wav", params);
     AudioManager::startAudioCapture(params);
 }
 
 BasicExample::~BasicExample() {
     AudioManager::endAudio();
-
     deleteVertexBuffer(positionVbo);
     deleteVertexBuffer(barHeightVbo);
     deleteIndexBuffer(ibo);
@@ -104,14 +100,7 @@ BasicExample::~BasicExample() {
 
 void BasicExample::update() {
     AudioManager::calculateCurrentFrequencyData();
-    std::vector<double> rawFreqData = AudioManager::getCurrentFrequencyData();
-    std::vector<float> freqData(freqBarsCount);
-
-    for (int i = 0; i < freqBarsCount; i++) {
-        freqData[i] = static_cast<float>(rawFreqData[i]);
-    }
-
-    // double max = *std::max_element(freqData.begin(), freqData.end());
+    AudioManager::getCurrentFrequencyData(freqData);
     setVertexBufferData(barHeightVbo, &freqData[0], sizeof(float) * freqBarsCount);
 }
 

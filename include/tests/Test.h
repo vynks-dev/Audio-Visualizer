@@ -8,6 +8,7 @@
 #include "rendering/IndexBuffer.h"
 #include "rendering/Shader.h"
 #include "rendering/VertexBuffer.h"
+#include "rendering/Camera.h"
 
 #define SPECTRO_FREQ_START 20
 #define SPECTRO_FREQ_END 20000
@@ -41,4 +42,29 @@ class BasicExample : public Test {
         VertexBuffer positionVbo;
         VertexBuffer barHeightVbo;
         ShaderProgram shader;
+        std::vector<float> freqData;
+};
+
+class PillarExample : public Test {
+    public:
+        PillarExample();
+        ~PillarExample();
+        void update() override;
+        void render() override;
+    private:
+        Camera camera;
+        
+        VertexArray barsVao;
+        IndexBuffer barsIbo;
+        VertexBuffer positionVbo;
+        VertexBuffer barHeightVbo;
+        ShaderProgram barsShader;
+        
+        VertexArray floorVao;
+        IndexBuffer floorIbo;
+        VertexBuffer floorVbo;
+        ShaderProgram floorShader;
+        
+        std::vector<float> freqData;
+        float barsCenterX;
 };
